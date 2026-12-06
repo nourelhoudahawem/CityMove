@@ -1,0 +1,5 @@
+NameServiceIORHost=127.0.0.1
+NamingReachable=true bindings=3
+binding=CityMoveAdminService
+binding=CityMovePassengerService
+binding=CityMoveControlService

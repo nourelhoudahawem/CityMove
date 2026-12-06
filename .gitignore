@@ -1,0 +1,31 @@
+
+# Fichiers Maven compilés
+**/target/
+
+# Fichiers Java compilés
+*.class
+
+# Journaux et fichiers temporaires
+*.log
+*.tmp
+hs_err_pid*
+replay_pid*
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Fichiers locaux et secrets
+.env
+.env.*
+!.env.example
+
+# Bases de données et données d'exécution locales
+*.db
+*.sqlite
+*.sqlite3
+

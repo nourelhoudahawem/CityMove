@@ -1,0 +1,145 @@
+module com {
+    module citymove {
+        module corba {
+
+            enum BusStatus {
+                EN_SERVICE,
+                EN_RETARD,
+                EN_PANNE,
+                HORS_LIGNE
+            };
+
+            struct StationDTO {
+                string id;
+                string name;
+                double x;
+                double y;
+            };
+
+            struct LineDTO {
+                string id;
+                string name;
+                string colorHex;
+                sequence<string> stationIds;
+            };
+
+            struct IncidentDTO {
+                string id;
+                string busId;
+                string lineId;
+                string incidentType;
+                string description;
+                long long reportedAt;
+                boolean resolved;
+                long long resolvedAt;
+            };
+
+            struct BusDTO {
+                string id;
+                string plateNumber;
+                string lineId;
+                double x;
+                double y;
+                double speedKmh;
+                BusStatus status;
+                string targetStationId;
+                long long lastUpdated;
+            };
+
+            struct EtaDTO {
+                string busId;
+                string plateNumber;
+                string lineId;
+                string stationId;
+                long estimatedMinutes;
+                BusStatus status;
+            };
+
+            struct ScheduledStopDTO {
+                string stationId;
+                long long plannedArrivalAtEpochMillis;
+            };
+
+            struct ScheduledTripDTO {
+                string tripId;
+                string lineId;
+                string busId;
+                long long departureAtEpochMillis;
+                sequence<ScheduledStopDTO> stops;
+            };
+
+            struct ScheduledArrivalDTO {
+                string tripId;
+                string busId;
+                string lineId;
+                string stationId;
+                long long plannedArrivalAtEpochMillis;
+                boolean etaAvailable;
+                long estimatedMinutes;
+                long long estimatedArrivalAtEpochMillis;
+                boolean statusAvailable;
+                BusStatus status;
+            };
+
+            struct AlertDTO {
+                string id;
+                string busId;
+                string alertType;
+                string message;
+                long long timestamp;
+                boolean acknowledged;
+            };
+
+            typedef sequence<StationDTO> StationList;
+            typedef sequence<LineDTO> LineList;
+            typedef sequence<BusDTO> BusList;
+            typedef sequence<EtaDTO> EtaList;
+            typedef sequence<AlertDTO> AlertList;
+            typedef sequence<IncidentDTO> IncidentList;
+            typedef sequence<ScheduledTripDTO> ScheduledTripList;
+            typedef sequence<ScheduledArrivalDTO> ScheduledArrivalList;
+            typedef sequence<string> StationIdList;
+
+            exception CityMoveException {
+                string reason;
+            };
+
+            interface AdminService {
+                BusDTO addBus(in string id, in string plateNumber, in string lineId) raises (CityMoveException);
+                BusDTO updateBus(in string busId, in string plateNumber, in string lineId) raises (CityMoveException);
+                void removeBus(in string busId) raises (CityMoveException);
+                void assignBusToLine(in string busId, in string lineId) raises (CityMoveException);
+                StationDTO addStation(in string id, in string name, in double x, in double y) raises (CityMoveException);
+                StationDTO updateStation(in string stationId, in string name, in double x, in double y) raises (CityMoveException);
+                void removeStation(in string stationId) raises (CityMoveException);
+                LineDTO addLine(in string id, in string name, in string colorHex, in StationIdList stationIds) raises (CityMoveException);
+                LineDTO updateLine(in string lineId, in string name, in string colorHex, in StationIdList stationIds) raises (CityMoveException);
+                void removeLine(in string lineId) raises (CityMoveException);
+                BusList listAllBuses();
+                LineList listAllLines();
+                StationList listAllStations();
+                ScheduledTripList listScheduledTrips();
+                ScheduledTripDTO createScheduledTrip(in ScheduledTripDTO trip) raises (CityMoveException);
+                ScheduledTripDTO updateScheduledTrip(in ScheduledTripDTO trip) raises (CityMoveException);
+                void removeScheduledTrip(in string tripId) raises (CityMoveException);
+            };
+
+            interface ControlService {
+                BusList getFleetSnapshot();
+                AlertList getRecentAlerts();
+                void acknowledgeAlert(in string alertId) raises (CityMoveException);
+                void updateBusStatus(in string busId, in BusStatus newStatus) raises (CityMoveException);
+                IncidentList getRecentIncidents();
+                void resolveIncident(in string incidentId) raises (CityMoveException);
+            };
+
+            interface PassengerService {
+                LineList getLines();
+                StationList getStationsForLine(in string lineId) raises (CityMoveException);
+                BusList getBusesForLine(in string lineId) raises (CityMoveException);
+                EtaList getEstimatedArrivals(in string stationId) raises (CityMoveException);
+                ScheduledArrivalList getScheduledArrivals(in string stationId) raises (CityMoveException);
+            };
+        };
+    };
+};
